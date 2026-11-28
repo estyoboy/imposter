@@ -85,7 +85,8 @@ function removePlayer(room, pid) {
   if (room.hostId === pid) room.hostId = (room.players.find(p => online(p.id)) || room.players[0]).id;
   if (g && room.phase !== 'lobby' && room.phase !== 'results') {
     if (g.imposterId === pid) return endRound(room, 'left');
-    if (room.players.length < MIN_PLAYERS) return endRound(room, 'few');
+    g.alive.delete(pid);
+    if (g.alive.size <= 2) return endRound(room, g.alive.size === 2 ? 'wrong' : 'few');
     const wasTurn = room.phase === 'words' && g.order[g.turn] === pid;
     const idx = g.order.indexOf(pid);
     g.order = g.order.filter(x => x !== pid);
@@ -122,8 +123,8 @@ function startRound(room) {
   if (order[0] === imposterId) order.push(order.shift()); // импостърът не започва пръв
   room.roundNo++;
   room.game = {
-    ...e, imposterId, order, turn: 0, lap: 1, words: [], ready: new Set(), votes: {},
-    guess: null, result: null, rejectFor: null
+    ...e, imposterId, order, turn: 0, lap: 1, cycle: 1, alive: new Set(ids), out: [], words: [], ready: new Set(), votes: {},
+    allVotes: [], lastVote: null, guess: null, result: null
   };
   setPhase(room, 'reveal', REVEAL_TIME);
 }
@@ -149,13 +150,14 @@ function submitWord(room, p, text) {
   if (usesWord(t, myWord)) return 'sameword';
   if (g.words.some(w => w.text && sameWord(w.text, t))) return 'repeat';
   const ok = related(t, g.assoc) || sameWord(t, g.hint) || sameWord(t, g.word);
-  g.words.push({ pid: p.id, text: t, status: ok ? 'ok' : 'unknown', flags: new Set(), lap: g.lap });
+  g.words.push({ pid: p.id, text: t, status: ok ? 'ok' : 'unknown', flags: new Set(), cycle: g.cycle });
   nextTurn(room);
 }
 
 function wordStatus(room, w) {
   if (w.status !== 'unknown') return w.status;
-  const others = room.players.filter(p => p.id !== w.pid).length;
+  const al = room.game ? room.game.alive : null;
+  const others = room.players.filter(p => p.id !== w.pid && (!al || al.has(p.id))).length;
   return w.flags.size * 2 > others ? 'invalid' : 'unknown';
 }
 
@@ -166,10 +168,25 @@ function tally(room) {
   let top = null, max = 0, tie = false;
   for (const [id, c] of Object.entries(count)) { if (c > max) { max = c; top = id; tie = false; } else if (c === max) tie = true; }
   g.voteCount = count;
-  if (!top || tie) return endRound(room, 'tie');
+  g.allVotes.push({ cycle: g.cycle, votes: { ...g.votes } });
+  if (!top || tie) return nextCycle(room, { kind: 'tie', votes: { ...g.votes } });
   g.accused = top;
-  if (top !== g.imposterId) return endRound(room, 'wrong');
-  setPhase(room, 'guess', GUESS_TIME);
+  if (top === g.imposterId) return setPhase(room, 'guess', GUESS_TIME);
+  // грешен човек: отпада и продължаваме с нов кръг думи
+  g.alive.delete(top);
+  g.out.push(top);
+  if (g.alive.size <= 2) return endRound(room, 'wrong');
+  nextCycle(room, { kind: 'wrong', accused: top, votes: { ...g.votes } });
+}
+
+function nextCycle(room, last) {
+  const g = room.game;
+  g.cycle++;
+  g.lap = 1; g.turn = 0; g.votes = {}; g.lastVote = last;
+  let order = shuffle([...g.alive]);
+  if (order[0] === g.imposterId && order.length > 1) order.push(order.shift());
+  g.order = order;
+  setPhase(room, 'words', room.settings.turnTime);
 }
 
 function endRound(room, outcome) {
@@ -181,7 +198,7 @@ function endRound(room, outcome) {
     crew.forEach(p => { delta[p.id] += 1 + (g.votes[p.id] === g.imposterId ? 1 : 0); });
   } else if (outcome === 'guessed') {
     delta[g.imposterId] = (delta[g.imposterId] || 0) + 2;
-  } else if (outcome === 'wrong' || outcome === 'tie') {
+  } else if (outcome === 'wrong') {
     delta[g.imposterId] = (delta[g.imposterId] || 0) + 3;
   }
   g.words.forEach(w => { if (wordStatus(room, w) === 'invalid' && delta[w.pid] !== undefined) delta[w.pid] -= 1; });
@@ -194,16 +211,17 @@ function checkProgress(room) {
   const g = room.game;
   if (!g) return;
   const n = room.players.length;
+  const na = room.players.filter(p => g.alive.has(p.id)).length;
   if (room.phase === 'reveal' && g.ready.size >= n) setPhase(room, 'words', room.settings.turnTime);
-  else if (room.phase === 'discuss' && g.ready.size >= n) setPhase(room, 'vote', room.settings.voteTime);
-  else if (room.phase === 'vote' && Object.keys(g.votes).length >= n) tally(room);
+  else if (room.phase === 'discuss' && g.ready.size >= na) setPhase(room, 'vote', room.settings.voteTime);
+  else if (room.phase === 'vote' && Object.keys(g.votes).length >= na) tally(room);
 }
 
 function onDeadline(room) {
   const g = room.game;
   switch (room.phase) {
     case 'reveal': setPhase(room, 'words', room.settings.turnTime); break;
-    case 'words': g.words.push({ pid: g.order[g.turn], text: '', status: 'skip', flags: new Set(), lap: g.lap }); nextTurn(room); break;
+    case 'words': g.words.push({ pid: g.order[g.turn], text: '', status: 'skip', flags: new Set(), cycle: g.cycle }); nextTurn(room); break;
     case 'discuss': setPhase(room, 'vote', room.settings.voteTime); break;
     case 'vote': tally(room); break;
     case 'guess': endRound(room, 'caught'); break;
@@ -241,6 +259,7 @@ function act(room, p, a) {
     case 'leave': removePlayer(room, p.id); return;
     case 'ready':
       if (!g || !['reveal', 'discuss'].includes(room.phase)) return 'phase';
+      if (room.phase === 'discuss' && !g.alive.has(p.id)) return 'out';
       g.ready.add(p.id); checkProgress(room); return;
     case 'skip': // домакинът пропуска таймера
       if (!isHost || !g) return 'host';
@@ -250,13 +269,15 @@ function act(room, p, a) {
     case 'flag': {
       if (!g || !['words', 'discuss'].includes(room.phase)) return 'phase';
       const w = g.words[a.index];
+      if (!g.alive.has(p.id)) return 'out';
       if (!w || w.pid === p.id || w.status !== 'unknown') return 'flag';
       w.flags.has(p.id) ? w.flags.delete(p.id) : w.flags.add(p.id);
       return;
     }
     case 'vote':
       if (!g || room.phase !== 'vote') return 'phase';
-      if (a.pid === p.id || !room.players.some(x => x.id === a.pid)) return 'vote';
+      if (!g.alive.has(p.id)) return 'out';
+      if (a.pid === p.id || !g.alive.has(a.pid)) return 'vote';
       g.votes[p.id] = a.pid; checkProgress(room); return;
     case 'guess': {
       if (!g || room.phase !== 'guess' || p.id !== g.imposterId) return 'phase';
@@ -266,6 +287,7 @@ function act(room, p, a) {
       return endRound(room, sameWord(t, g.word) ? 'guessed' : 'caught');
     }
     case 'chat': {
+      if (g && room.phase !== 'results' && !g.alive.has(p.id)) return 'out';
       const t = String(a.text || '').replace(/[<>]/g, '').trim().slice(0, 200);
       if (!t) return 'empty';
       room.chat.push({ pid: p.id, name: p.name, text: t, t: now() });
@@ -292,17 +314,18 @@ function view(room, p) {
   v.game = {
     category: pack[g.category] ? pack[g.category].name : '',
     card: { word: imp ? g.hint : g.word, imposter: imp && !s.secretImposter },
-    order: g.order, turn: g.turn, lap: g.lap, rounds: s.rounds,
+    order: g.order, turn: g.turn, lap: g.lap, rounds: s.rounds, cycle: g.cycle,
+    alive: [...g.alive], out: g.out, lastVote: g.lastVote,
     current: room.phase === 'words' ? g.order[g.turn] : null,
-    words: g.words.map((w, i) => ({ i, pid: w.pid, text: w.text, status: wordStatus(room, w), flags: w.flags.size, mine: w.flags.has(p.id) })),
+    words: g.words.map((w, i) => ({ i, pid: w.pid, text: w.text, cycle: w.cycle, status: wordStatus(room, w), flags: w.flags.size, mine: w.flags.has(p.id) })),
     ready: [...g.ready],
     voted: Object.keys(g.votes), myVote: g.votes[p.id] || null
   };
   if (room.phase === 'guess' || over) {
     v.game.accused = g.accused || null;
-    v.game.imposterId = room.phase === 'guess' ? g.imposterId : g.imposterId;
+    v.game.imposterId = g.imposterId;
   }
-  if (over) Object.assign(v.game, { word: g.word, hint: g.hint, votes: g.votes, voteCount: g.voteCount || {}, guess: g.guess, result: g.result });
+  if (over) Object.assign(v.game, { word: g.word, hint: g.hint, votes: g.votes, voteCount: g.voteCount || {}, allVotes: g.allVotes, guess: g.guess, result: g.result });
   return v;
 }
 

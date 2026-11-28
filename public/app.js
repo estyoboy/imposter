@@ -14,15 +14,16 @@ const T = {
     toVote: 'Готов за гласуване', skipTimer: 'Пропусни таймера', vote: 'Гласуване', voteTip: 'Кой е импостърът?', voted: 'Гласували: {a}/{b}',
     guess: 'Последен шанс', guessMe: 'Хванаха те! Познай думата и пак печелиш.', guessWait: '{n} е импостърът! Сега се опитва да познае думата…',
     guessBtn: 'Познай', crewWin: 'Играчите печелят!', impWin: 'Импостърът печели!', oCaught: '{n} беше хванат и не позна думата.',
-    oGuessed: '{n} беше хванат, но позна думата!', oWrong: 'Изгонихте {a}, а импостърът беше {n}.', oTie: 'Гласовете бяха равни — {n} се измъкна.',
+    oGuessed: '{n} беше хванат, но позна думата!', oWrong: '{n} оцеля, докато останаха само двама.', oTie: '',
     oLeft: 'Импостърът напусна играта.', oFew: 'Останаха твърде малко играчи.', theWord: 'Думата', theHint: 'Подсказката', hisGuess: 'Опитът му',
     score: 'Класиране', next: 'Нов рунд', toLobby: 'Към лобито', resetScores: 'Нулирай точките', chat: 'Чат', say: 'Напиши…',
     category2: 'Категория', round: 'Рунд', votesFor: 'гласа', mine: '(ти)',
     e_noroom: 'Стаята не съществува', e_full: 'Стаята е пълна', e_started: 'Играта вече е започнала — изчакай края на рунда',
     e_few: 'Нужни са поне 3 играчи', e_empty: 'Напиши нещо', e_toolong: 'Само една дума (макс. 2)', e_letters: 'Само букви',
     e_sameword: 'Не може да казваш самата дума', e_repeat: 'Тази дума вече е казана', e_notyourturn: 'Не е твой ред', e_host: 'Само домакинът може това',
-    e_phase: 'Не сега', e_vote: 'Невалиден глас', e_net: 'Няма връзка със сървъра',
-    rulesText: '<b>1.</b> Всички получават една и съща дума. Импостърът получава близка дума (подсказка).<br><b>2.</b> По ред всеки казва по една свързана дума — не прекалено очевидна.<br><b>3.</b> Думите, които са в списъка на играта, се маркират ✓. Останалите може да се отбележат като „не е свързана“ — ако повече от половината се съгласят, авторът губи 1 точка.<br><b>4.</b> Обсъждате и гласувате кой е импостърът.<br><b>5.</b> Ако го хванете, той има последен шанс да познае думата.<br><b>Точки:</b> хванат импостър → всеки играч +1, и още +1 за верен глас. Импостър не е хванат → +3. Хванат, но позна → +2.'
+    e_phase: 'Не сега', e_out: 'Ти си отпаднал от този рунд',
+    youOut: 'Отпадна — гледаш до края на рунда', cycleN: 'Кръг {n}', lvTie: 'Равен вот — никой не отпада. Нов кръг думи!', lvWrong: '{a} не беше импостърът и отпада. Нов кръг думи!', myVoteIs: 'Твоят глас: {n} (можеш да смениш)', e_vote: 'Невалиден глас', e_net: 'Няма връзка със сървъра',
+    rulesText: '<b>1.</b> Всички получават една и съща дума. Импостърът получава близка дума (подсказка).<br><b>2.</b> По ред всеки казва по една свързана дума — не прекалено очевидна.<br><b>3.</b> Думите, които са в списъка на играта, се маркират ✓. Останалите може да се отбележат като „не е свързана“ — ако повече от половината се съгласят, авторът губи 1 точка.<br><b>4.</b> Обсъждате и гласувате кой е импостърът. Ако изгоните грешния човек, той отпада и продължавате с нов кръг думи. При равен вот никой не отпада.<br><b>5.</b> Ако го хванете, той има последен шанс да познае думата.<br><b>Точки:</b> хванат импостър → всеки играч +1, и още +1 за верен глас. Импостърът оцелее до последните двама → +3. Хванат, но позна → +2.'
   },
   en: {
     tagline: 'Everyone knows the word. Except one.', name: 'Your name', create: 'Create room', join: 'Join room', code: 'Room code',
@@ -38,25 +39,28 @@ const T = {
     toVote: 'Ready to vote', skipTimer: 'Skip timer', vote: 'Vote', voteTip: 'Who is the imposter?', voted: 'Voted: {a}/{b}',
     guess: 'Last chance', guessMe: 'You were caught! Guess the word and you still win.', guessWait: '{n} is the imposter! Now trying to guess the word…',
     guessBtn: 'Guess', crewWin: 'The players win!', impWin: 'The imposter wins!', oCaught: '{n} was caught and missed the word.',
-    oGuessed: '{n} was caught but guessed the word!', oWrong: 'You voted out {a}, but the imposter was {n}.', oTie: 'The vote was tied — {n} got away.',
+    oGuessed: '{n} was caught but guessed the word!', oWrong: '{n} survived until only two were left.', oTie: '',
     oLeft: 'The imposter left the game.', oFew: 'Too few players left.', theWord: 'The word', theHint: 'The hint', hisGuess: 'Their guess',
     score: 'Scoreboard', next: 'Next round', toLobby: 'Back to lobby', resetScores: 'Reset scores', chat: 'Chat', say: 'Type…',
     category2: 'Category', round: 'Round', votesFor: 'votes', mine: '(you)',
     e_noroom: 'Room not found', e_full: 'Room is full', e_started: 'Game in progress — wait for the round to end',
     e_few: 'At least 3 players needed', e_empty: 'Type something', e_toolong: 'One word only (max 2)', e_letters: 'Letters only',
     e_sameword: 'You can\'t say the word itself', e_repeat: 'That word was already said', e_notyourturn: 'Not your turn', e_host: 'Only the host can do that',
-    e_phase: 'Not now', e_vote: 'Invalid vote', e_net: 'No connection to the server',
-    rulesText: '<b>1.</b> Everyone gets the same word. The imposter gets a close word (hint).<br><b>2.</b> In turn, each player says one related word — not too obvious.<br><b>3.</b> Words on the game\'s list get ✓. Others can be flagged "not related" — if more than half agree, the author loses 1 point.<br><b>4.</b> Discuss and vote for the imposter.<br><b>5.</b> If caught, the imposter gets one last chance to guess the word.<br><b>Points:</b> imposter caught → every player +1, plus +1 for a correct vote. Imposter not caught → +3. Caught but guessed → +2.'
+    e_phase: 'Not now', e_out: 'You are out this round',
+    youOut: 'You\'re out — watching until the round ends', cycleN: 'Round {n}', lvTie: 'Tied vote — nobody is out. New round of words!', lvWrong: '{a} was not the imposter and is out. New round of words!', myVoteIs: 'Your vote: {n} (you can change it)', e_vote: 'Invalid vote', e_net: 'No connection to the server',
+    rulesText: '<b>1.</b> Everyone gets the same word. The imposter gets a close word (hint).<br><b>2.</b> In turn, each player says one related word — not too obvious.<br><b>3.</b> Words on the game\'s list get ✓. Others can be flagged "not related" — if more than half agree, the author loses 1 point.<br><b>4.</b> Discuss and vote for the imposter. If you vote out the wrong person, they are out and you play another round of words. On a tie nobody is out.<br><b>5.</b> If caught, the imposter gets one last chance to guess the word.<br><b>Points:</b> imposter caught → every player +1, plus +1 for a correct vote. Imposter survives to the final two → +3. Caught but guessed → +2.'
   }
 };
 
 const $app = document.getElementById('app');
 let ui = localStorage.getItem('imp_ui') || ((navigator.language || '').startsWith('bg') ? 'bg' : 'en');
 let sess = JSON.parse(localStorage.getItem('imp_sess') || 'null');
-let S = null, es = null, offset = 0, cardOpen = false, showRules = false, lastRound = 0, lastChatLen = 0;
+let S = null, es = null, offset = 0, cardOpen = false, showRules = false, lastRound = 0;
 
 const t = (k, v = {}) => (T[ui][k] || k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const alive = id => !S.game || !S.game.alive || S.game.alive.includes(id);
+const amOut = () => S && S.game && S.phase !== 'results' && !alive(S.me);
 const nm = id => { const p = S && S.players.find(x => x.id === id); return p ? p.name : '?'; };
 
 function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 2200); }
@@ -192,47 +196,76 @@ function reveal() {
 function feed(canFlag) {
   const g = S.game;
   if (!g.words.length) return '';
+  let lastC = 0;
   return `<div class="card"><h2>${t('words')}</h2><ul class="feed">${g.words.map(w => {
+    const sep = g.cycle > 1 && w.cycle !== lastC ? `<li class="sep">${t('cycleN', { n: w.cycle })}</li>` : '';
+    lastC = w.cycle;
     const skip = w.status === 'skip';
-    const flagBtn = canFlag && w.status === 'unknown' && w.pid !== S.me
+    const flagBtn = canFlag && !amOut() && w.status === 'unknown' && w.pid !== S.me
       ? `<button class="flag ${w.mine ? 'on' : ''}" data-flag="${w.i}">✗ ${w.flags || ''}</button>` : (w.status === 'unknown' && w.flags ? `<span class="mute">✗${w.flags}</span>` : '');
-    return `<li><span class="who">${esc(nm(w.pid))}</span><span class="txt ${skip ? 'skip' : w.status}">${skip ? t('skipped') : esc(w.text)}</span>
+    return sep + `<li><span class="who">${esc(nm(w.pid))}</span><span class="txt ${skip ? 'skip' : w.status}">${skip ? t('skipped') : esc(w.text)}</span>
       ${skip ? '' : `<span class="st ${w.status}">${w.status === 'ok' ? '✓' : w.status === 'invalid' ? '✗' : '?'} ${t(w.status)}</span>`}${flagBtn}</li>`;
   }).join('')}</ul>${canFlag ? `<p class="mute" style="margin:8px 0 0;font-size:12px">✗ = ${t('flag')}</p>` : ''}</div>`;
 }
 
+function notice() {
+  const g = S.game;
+  let h = amOut() ? `<div class="banner imp" style="padding:12px">💀 ${t('youOut')}</div>` : '';
+  if (g.lastVote && S.phase === 'words') h += `<div class="banner crew" style="padding:12px">${g.lastVote.kind === 'tie' ? t('lvTie') : t('lvWrong', { a: esc(nm(g.lastVote.accused)) })}</div>`;
+  return h;
+}
+
 function words() {
   const g = S.game, mine = g.current === S.me;
-  return header() + `<div class="top"><span class="mute">${S.settings.rounds > 1 ? t('lap', { a: g.lap, b: g.rounds }) : t('round') + ' ' + S.roundNo}</span>${timerHtml()}</div>
-    ${secretCard(false)}
+  return header() + `<div class="top"><span class="mute">${S.settings.rounds > 1 ? t('lap', { a: g.lap, b: g.rounds }) : t('round') + ' ' + S.roundNo}${g.cycle > 1 ? ' · ' + t('cycleN', { n: g.cycle }) : ''}</span>${timerHtml()}</div>
+    ${notice()}${secretCard(false)}
     <div class="order">${g.order.map((id, i) => `<span class="${id === g.current ? 'now' : i < g.turn ? 'done' : ''}">${esc(nm(id))}</span>`).join('')}</div>
     ${mine ? `<div class="card yourturn"><h2>${t('yourTurn')}</h2><div class="row"><input id="word" maxlength="24" autocomplete="off" autocapitalize="off"><button class="primary" data-a="word" style="flex:0 0 auto">${t('send')}</button></div></div>`
       : `<div class="card center"><h2>${t('turnOf', { n: esc(nm(g.current)) })}</h2></div>`}
     ${feed(true)}`;
 }
 
-function chatHtml() {
-  return `<div class="card"><h2>${t('chat')}</h2><div class="chat" id="chatbox">${S.chat.map(m => `<div><b>${esc(m.name)}:</b> ${esc(m.text)}</div>`).join('')}</div>
-    <div class="row"><input id="chatin" maxlength="200" placeholder="${t('say')}" autocomplete="off"><button data-a="chat" style="flex:0 0 auto">➤</button></div></div>`;
+// Чатът е в отделен постоянен панел — не се пресъздава при всяка промяна,
+// за да не се губи фокусът и да не изскача клавиатурата.
+const $chat = document.getElementById('chatpanel');
+let chatShown = 0, chatUi = '';
+function renderChat() {
+  const show = S && ['discuss', 'vote', 'guess', 'results'].includes(S.phase);
+  $chat.style.display = show ? '' : 'none';
+  if (!show) { chatShown = 0; $chat.innerHTML = ''; return; }
+  if (chatUi !== ui || !$chat.firstChild) {
+    chatUi = ui; chatShown = 0;
+    $chat.innerHTML = `<div class="card"><h2>${t('chat')}</h2><div class="chat" id="chatbox"></div>
+      <div class="row" id="chatrow"><input id="chatin" maxlength="200" placeholder="${t('say')}" autocomplete="off" enterkeyhint="send"><button data-a="chat" style="flex:0 0 auto">➤</button></div></div>`;
+  }
+  document.getElementById('chatrow').style.display = amOut() ? 'none' : '';
+  const box = document.getElementById('chatbox');
+  const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+  S.chat.filter(m => m.t > chatShown).forEach(m => {
+    const d = document.createElement('div'); d.innerHTML = `<b>${esc(m.name)}:</b> ${esc(m.text)}`; box.appendChild(d);
+  });
+  if (S.chat.length) chatShown = Math.max(chatShown, S.chat[S.chat.length - 1].t);
+  if (stick) box.scrollTop = box.scrollHeight;
 }
 
 function discuss() {
   const g = S.game, iReady = g.ready.includes(S.me), h = S.hostId === S.me;
   return header() + `<div class="top"><h2>${t('discuss')}</h2>${timerHtml()}</div>
-    ${secretCard(false)}<p class="mute">${t('discussTip')}</p>
-    ${feed(true)}${chatHtml()}
-    <button class="btn primary" data-a="ready" ${iReady ? 'disabled' : ''}>${t('toVote')}</button>
-    <p class="mute center">${t('readyN', { a: g.ready.length, b: S.players.length })}</p>
+    ${notice()}${secretCard(false)}<p class="mute">${t('discussTip')}</p>
+    ${amOut() ? '' : `<button class="btn primary" data-a="ready" ${iReady ? 'disabled' : ''}>${t('toVote')}</button>`}
+    <p class="mute center">${t('readyN', { a: g.ready.length, b: g.alive.length })}</p>
+    ${feed(true)}
     ${h ? `<button class="btn ghost" data-a="skip">${t('skipTimer')}</button>` : ''}`;
 }
 
 function vote() {
   const g = S.game, h = S.hostId === S.me;
   return header() + `<div class="top"><h2>${t('vote')}</h2>${timerHtml()}</div>
-    <p>${t('voteTip')}</p>
-    <div class="votes">${S.players.filter(p => p.id !== S.me).map(p => `<button data-vote="${p.id}" class="${g.myVote === p.id ? 'sel' : ''}">${esc(p.name)}${g.voted.includes(p.id) ? ' ✔' : ''}</button>`).join('')}</div>
-    <p class="mute center">${t('voted', { a: g.voted.length, b: S.players.length })}</p>
-    ${feed(false)}${chatHtml()}
+    ${notice()}<p>${t('voteTip')}</p>
+    ${amOut() ? '' : `<div class="votes">${S.players.filter(p => p.id !== S.me && alive(p.id)).map(p => `<button data-vote="${p.id}" class="${g.myVote === p.id ? 'sel' : ''}">${esc(p.name)}${g.voted.includes(p.id) ? ' ✔' : ''}</button>`).join('')}</div>`}
+    ${g.myVote ? `<p class="center">${t('myVoteIs', { n: '<b>' + esc(nm(g.myVote)) + '</b>' })}</p>` : ''}
+    <p class="mute center">${t('voted', { a: g.voted.length, b: g.alive.length })}</p>
+    ${feed(false)}
     ${h ? `<button class="btn ghost" data-a="skip">${t('skipTimer')}</button>` : ''}`;
 }
 
@@ -242,46 +275,54 @@ function guess() {
     ${me ? `<div class="card yourturn"><h2>${t('guessMe')}</h2><p class="mute">${t('impHint')}: <b>${esc(g.card.word)}</b></p>
       <div class="row"><input id="guess" maxlength="30" autocomplete="off"><button class="primary" data-a="guess" style="flex:0 0 auto">${t('guessBtn')}</button></div></div>`
       : `<div class="banner imp"><div class="big">🕵️ ${esc(nm(g.imposterId))}</div>${t('guessWait', { n: esc(nm(g.imposterId)) })}</div>`}
-    ${feed(false)}${chatHtml()}`;
+    ${feed(false)}`;
 }
 
 function results() {
   const g = S.game, r = g.result, h = S.hostId === S.me, n = esc(nm(g.imposterId));
-  const crewWin = r.outcome === 'caught' || r.outcome === 'few';
+  const crewWin = r.outcome === 'caught';
   const msg = { caught: t('oCaught', { n }), guessed: t('oGuessed', { n }), wrong: t('oWrong', { a: esc(nm(g.accused)), n }), tie: t('oTie', { n }), left: t('oLeft'), few: t('oFew') }[r.outcome];
   const sorted = S.players.slice().sort((a, b) => b.score - a.score);
   return header() + `<div class="banner ${crewWin ? 'crew' : 'imp'}"><div class="big">${r.outcome === 'left' || r.outcome === 'few' ? '—' : crewWin ? '🎉 ' + t('crewWin') : '🕵️ ' + t('impWin')}</div>${msg}</div>
     <div class="reveal"><div><span class="mute">${t('theWord')}</span><b>${esc(g.word)}</b></div><div><span class="mute">${t('theHint')}</span><b>${esc(g.hint)}</b></div></div>
     ${g.guess ? `<p class="center mute">${t('hisGuess')}: <b>${esc(g.guess)}</b></p>` : ''}
-    ${Object.keys(g.votes).length ? `<div class="card"><h2>${t('vote')}</h2><ul class="players">${Object.entries(g.votes).map(([a, b]) => `<li><span class="grow">${esc(nm(a))}</span>→ <b>${esc(nm(b))}</b>${b === g.imposterId ? ' 🕵️' : ''}</li>`).join('')}</ul></div>` : ''}
+    ${(g.allVotes || []).length ? `<div class="card"><h2>${t('vote')}</h2>${g.allVotes.map(v => `${g.allVotes.length > 1 ? `<div class="sep">${t('cycleN', { n: v.cycle })}</div>` : ''}<ul class="players">${Object.entries(v.votes).map(([a, b]) => `<li><span class="grow">${esc(nm(a))}</span>→ <b>${esc(nm(b))}</b>${b === g.imposterId ? ' 🕵️' : ''}</li>`).join('')}</ul>`).join('')}</div>` : ''}
     <div class="card"><h2>${t('score')}</h2><ul class="players">${sorted.map((p, i) => { const d = r.delta[p.id] || 0; return `<li><span class="tag">${i + 1}</span><span class="grow">${esc(p.name)}${p.id === g.imposterId ? ' 🕵️' : ''}</span>
       ${d ? `<span class="${d > 0 ? 'plus' : 'minus'}">${d > 0 ? '+' : ''}${d}</span>` : ''}<b>${p.score}</b></li>`; }).join('')}</ul></div>
     ${feed(false)}
     ${h ? `<button class="btn primary" data-a="start" ${S.players.length >= S.minPlayers ? '' : 'disabled'}>${t('next')}</button>
       <div class="row"><button class="btn ghost" data-a="lobby">${t('toLobby')}</button><button class="btn ghost" data-a="resetScores">${t('resetScores')}</button></div>`
       : `<p class="mute center">${t('waitHost')}</p>`}
-    ${chatHtml()}
     <button class="btn ghost" data-a="leave">${t('leave')}</button>`;
 }
 
+let lastKey = '', lastPhase = '';
 function render() {
-  // запазваме въведения текст и фокуса при пререндериране
+  renderChat();
+  const key = JSON.stringify([S && { ...S, chat: null, now: null, deadline: null }, sess && sess.code, ui, cardOpen, showRules]);
+  if (key === lastKey) return;
+  lastKey = key;
+  const phaseKey = S ? S.phase + S.roundNo + (S.game ? S.game.cycle : '') : '';
+  const phaseChanged = phaseKey !== lastPhase;
+  lastPhase = phaseKey;
+  // запазваме въведения текст и фокуса (само за полетата в основния екран)
   const keep = {};
-  document.querySelectorAll('input[id]').forEach(i => { keep[i.id] = i.value; });
-  const focus = document.activeElement && document.activeElement.id;
-  const chatEl = document.getElementById('chatbox');
-  const stick = !chatEl || chatEl.scrollTop + chatEl.clientHeight >= chatEl.scrollHeight - 30;
+  $app.querySelectorAll('input[id]').forEach(i => { keep[i.id] = i.value; });
+  const ae = document.activeElement;
+  const focus = ae && $app.contains(ae) && ae.id;
 
   document.documentElement.lang = ui;
   if (!S) $app.innerHTML = sess ? '<p class="center mute" style="margin-top:40vh">…</p>' : home();
   else $app.innerHTML = ({ lobby, reveal, words, discuss, vote, guess, results }[S.phase] || lobby)();
 
   for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el && !el.value) el.value = v; }
-  if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
-  else if (S && S.phase === 'words' && S.game.current === S.me) { const el = document.getElementById('word'); if (el) el.focus(); }
-  const cb = document.getElementById('chatbox');
-  if (cb && (stick || (S && S.chat.length !== lastChatLen))) cb.scrollTop = cb.scrollHeight;
-  if (S) lastChatLen = S.chat.length;
+  if (phaseChanged) {
+    // нова фаза: затваряме клавиатурата и отиваме най-горе, за да се виждат бутоните
+    if (ae && ae.blur && ae.id === 'chatin') ae.blur();
+    window.scrollTo(0, 0);
+  }
+  if (focus) { const el = document.getElementById(focus); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
+  else if (S && S.phase === 'words' && S.game.current === S.me) { const el = document.getElementById('word'); if (el) el.focus({ preventScroll: true }); }
 }
 
 async function sendInput(id, type) {
@@ -337,6 +378,7 @@ document.addEventListener('keydown', e => {
 // ако има линк с код към друга стая — забравяме старата сесия
 const qRoom = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
 if (sess && qRoom && qRoom !== sess.code) { sess = null; localStorage.removeItem('imp_sess'); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sess) connect(); });
 render();
 if (sess) connect();
 })();
