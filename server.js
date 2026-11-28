@@ -57,7 +57,7 @@ function createRoom(name, ui, seen) {
   const code = newCode();
   const room = {
     code, hostId: null, players: [], phase: 'lobby', game: null, chat: [], used: new Set(),
-    settings: { lang: ui === 'en' ? 'en' : 'bg', category: 'all', turnTime: 40, rounds: 1, discussTime: 60, voteTime: 45, secretImposter: false },
+    settings: { lang: ui === 'en' ? 'en' : 'bg', category: 'all', turnTime: 40, rounds: 1, discussTime: 60, voteTime: 45, secretImposter: false, wordsPerTurn: 1 },
     deadline: 0, touched: now(), roundNo: 0
   };
   rooms.set(code, room);
@@ -153,8 +153,8 @@ function submitWord(room, p, text) {
   if (room.phase !== 'words' || g.order[g.turn] !== p.id) return 'notyourturn';
   const t = norm(text);
   if (!t) return 'empty';
-  if (t.length > 24 || t.split(' ').length > 2) return 'toolong';
-  if (!/^[\p{L}\s-]+$/u.test(t)) return 'letters';
+  if (t.length > 30 || t.split(' ').length > room.settings.wordsPerTurn) return 'toolong';
+  if (!/^[\p{L}\p{N}\s-]+$/u.test(t)) return 'letters';
   const myWord = p.id === g.imposterId ? g.hint : g.word;
   if (usesWord(t, myWord)) return 'sameword';
   if (g.words.some(w => w.text && sameWord(w.text, t))) return 'repeat';
@@ -259,6 +259,7 @@ function act(room, p, a) {
       if ('discussTime' in n) s.discussTime = clamp(n.discussTime, 15, 180, 60);
       if ('voteTime' in n) s.voteTime = clamp(n.voteTime, 15, 90, 45);
       if ('secretImposter' in n) s.secretImposter = !!n.secretImposter;
+      if ('wordsPerTurn' in n) s.wordsPerTurn = clamp(n.wordsPerTurn, 1, 3, 1);
       return;
     }
     case 'start': if (!isHost) return 'host'; if (!['lobby', 'results'].includes(room.phase)) return 'phase'; return startRound(room);

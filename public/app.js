@@ -19,9 +19,10 @@ const T = {
     score: 'Класиране', next: 'Нов рунд', toLobby: 'Към лобито', resetScores: 'Нулирай точките', chat: 'Чат', say: 'Напиши…',
     category2: 'Категория', round: 'Рунд', votesFor: 'гласа', mine: '(ти)',
     e_noroom: 'Стаята не съществува', e_full: 'Стаята е пълна', e_started: 'Играта вече е започнала — изчакай края на рунда',
-    e_few: 'Нужни са поне 3 играчи', e_empty: 'Напиши нещо', e_toolong: 'Само една дума (макс. 2)', e_letters: 'Само букви',
+    e_few: 'Нужни са поне 3 играчи', e_empty: 'Напиши нещо', e_toolong: 'Твърде дълго — максимум {n} дума(и) на ход', e_letters: 'Само букви и цифри',
     e_sameword: 'Не може да казваш самата дума', e_repeat: 'Тази дума вече е казана', e_notyourturn: 'Не е твой ред', e_host: 'Само домакинът може това',
     e_phase: 'Не сега', e_out: 'Ти си отпаднал от този рунд',
+    wpt: 'Думи на ход', oldRounds: 'Предишни кръгове ({n})', hideOld: 'Скрий предишните кръгове', myTurnBig: 'ТВОЙ РЕД!', voteNow: 'ГЛАСУВАНЕ!', discussNow: 'ОБСЪЖДАНЕ', nowords: 'няма думи',
     youOut: 'Отпадна — гледаш до края на рунда', cycleN: 'Кръг {n}', lvTie: 'Равен вот — никой не отпада. Нов кръг думи!', lvWrong: '{a} не беше импостърът и отпада. Нов кръг думи!', myVoteIs: 'Твоят глас: {n} (можеш да смениш)', e_vote: 'Невалиден глас', e_net: 'Няма връзка със сървъра',
     rulesText: '<b>1.</b> Всички получават една и съща дума. Импостърът получава близка дума (подсказка).<br><b>2.</b> По ред всеки казва по една свързана дума — не прекалено очевидна.<br><b>3.</b> Думите, които са в списъка на играта, се маркират ✓. Останалите може да се отбележат като „не е свързана“ — ако повече от половината се съгласят, авторът губи 1 точка.<br><b>4.</b> Обсъждате и гласувате кой е импостърът. Ако изгоните грешния човек, той отпада и продължавате с нов кръг думи. При равен вот никой не отпада.<br><b>5.</b> Ако го хванете, той има последен шанс да познае думата.<br><b>Точки:</b> хванат импостър → всеки играч +1, и още +1 за верен глас. Импостърът оцелее до последните двама → +3. Хванат, но позна → +2.'
   },
@@ -44,9 +45,10 @@ const T = {
     score: 'Scoreboard', next: 'Next round', toLobby: 'Back to lobby', resetScores: 'Reset scores', chat: 'Chat', say: 'Type…',
     category2: 'Category', round: 'Round', votesFor: 'votes', mine: '(you)',
     e_noroom: 'Room not found', e_full: 'Room is full', e_started: 'Game in progress — wait for the round to end',
-    e_few: 'At least 3 players needed', e_empty: 'Type something', e_toolong: 'One word only (max 2)', e_letters: 'Letters only',
+    e_few: 'At least 3 players needed', e_empty: 'Type something', e_toolong: 'Too long — max {n} word(s) per turn', e_letters: 'Letters and numbers only',
     e_sameword: 'You can\'t say the word itself', e_repeat: 'That word was already said', e_notyourturn: 'Not your turn', e_host: 'Only the host can do that',
     e_phase: 'Not now', e_out: 'You are out this round',
+    wpt: 'Words per turn', oldRounds: 'Earlier rounds ({n})', hideOld: 'Hide earlier rounds', myTurnBig: 'YOUR TURN!', voteNow: 'VOTE!', discussNow: 'DISCUSSION', nowords: 'no words',
     youOut: 'You\'re out — watching until the round ends', cycleN: 'Round {n}', lvTie: 'Tied vote — nobody is out. New round of words!', lvWrong: '{a} was not the imposter and is out. New round of words!', myVoteIs: 'Your vote: {n} (you can change it)', e_vote: 'Invalid vote', e_net: 'No connection to the server',
     rulesText: '<b>1.</b> Everyone gets the same word. The imposter gets a close word (hint).<br><b>2.</b> In turn, each player says one related word — not too obvious.<br><b>3.</b> Words on the game\'s list get ✓. Others can be flagged "not related" — if more than half agree, the author loses 1 point.<br><b>4.</b> Discuss and vote for the imposter. If you vote out the wrong person, they are out and you play another round of words. On a tie nobody is out.<br><b>5.</b> If caught, the imposter gets one last chance to guess the word.<br><b>Points:</b> imposter caught → every player +1, plus +1 for a correct vote. Imposter survives to the final two → +3. Caught but guessed → +2.'
   }
@@ -55,7 +57,7 @@ const T = {
 const $app = document.getElementById('app');
 let ui = localStorage.getItem('imp_ui') || ((navigator.language || '').startsWith('bg') ? 'bg' : 'en');
 let sess = JSON.parse(localStorage.getItem('imp_sess') || 'null');
-let S = null, es = null, offset = 0, cardOpen = false, showRules = false, lastRound = 0;
+let S = null, es = null, offset = 0, cardOpen = false, showRules = false, lastRound = 0, showOld = false;
 
 const getSeen = () => { try { return JSON.parse(localStorage.getItem('imp_seen') || '[]'); } catch (e) { return []; } };
 function addSeen(k) { const a = getSeen().filter(x => x !== k); a.push(k); localStorage.setItem('imp_seen', JSON.stringify(a.slice(-200))); }
@@ -71,7 +73,7 @@ async function post(url, data) {
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
     const j = await r.json();
-    if (!j.ok && j.error) toast(t('e_' + j.error));
+    if (!j.ok && j.error) toast(t('e_' + j.error, { n: S ? S.settings.wordsPerTurn : 1 }));
     return j;
   } catch (e) { toast(t('e_net')); return { ok: false }; }
 }
@@ -158,6 +160,7 @@ function settingsHtml() {
     <div class="row"><div><label>${t('wlang')}</label><select data-set="lang" ${dis}><option value="bg" ${s.lang === 'bg' ? 'selected' : ''}>Български</option><option value="en" ${s.lang === 'en' ? 'selected' : ''}>English</option></select></div>
     <div><label>${t('category')}</label><select data-set="category" ${dis}><option value="all">${t('all')}</option>${S.categories.map(c => `<option value="${c.id}" ${s.category === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div></div>
     <div class="row"><div><label>${t('turnTime')}</label>${num('turnTime', 15, 90, 5)}</div><div><label>${t('laps')}</label>${num('rounds', 1, 3, 1)}</div></div>
+    <div class="row"><div><label>${t('wpt')}</label>${num('wordsPerTurn', 1, 3, 1)}</div><div></div></div>
     <div class="row"><div><label>${t('discussTime')}</label>${num('discussTime', 15, 180, 15)}</div><div><label>${t('voteTime')}</label>${num('voteTime', 15, 90, 15)}</div></div>
     <div class="switch"><span class="mute">${t('secret')}</span><input type="checkbox" data-set="secretImposter" ${s.secretImposter ? 'checked' : ''} ${dis}></div>
   </div>`;
@@ -196,19 +199,22 @@ function reveal() {
     <p class="mute center">${t('readyN', { a: g.ready.length, b: S.players.length })}</p>`;
 }
 
-function feed(canFlag) {
+function feed(canFlag, all) {
   const g = S.game;
-  if (!g.words.length) return '';
+  const old = g.words.filter(w => w.cycle !== g.cycle).length;
+  const list = all || showOld ? g.words : g.words.filter(w => w.cycle === g.cycle);
+  const oldBtn = !all && old ? `<button class="small ghost" data-a="old" style="margin-top:8px">${showOld ? t('hideOld') : t('oldRounds', { n: g.cycle - 1 })}</button>` : '';
+  if (!list.length) return oldBtn ? `<div class="card">${oldBtn}</div>` : '';
   let lastC = 0;
-  return `<div class="card"><h2>${t('words')}</h2><ul class="feed">${g.words.map(w => {
-    const sep = g.cycle > 1 && w.cycle !== lastC ? `<li class="sep">${t('cycleN', { n: w.cycle })}</li>` : '';
+  return `<div class="card"><h2>${t('words')}</h2><ul class="feed">${list.map(w => {
+    const sep = (all || showOld) && g.cycle > 1 && w.cycle !== lastC ? `<li class="sep">${t('cycleN', { n: w.cycle })}</li>` : '';
     lastC = w.cycle;
     const skip = w.status === 'skip';
     const flagBtn = canFlag && !amOut() && w.status === 'unknown' && w.pid !== S.me
       ? `<button class="flag ${w.mine ? 'on' : ''}" data-flag="${w.i}">✗ ${w.flags || ''}</button>` : (w.status === 'unknown' && w.flags ? `<span class="mute">✗${w.flags}</span>` : '');
     return sep + `<li><span class="who">${esc(nm(w.pid))}</span><span class="txt ${skip ? 'skip' : w.status}">${skip ? t('skipped') : esc(w.text)}</span>
       ${skip ? '' : `<span class="st ${w.status}">${w.status === 'ok' ? '✓' : w.status === 'invalid' ? '✗' : '?'} ${t(w.status)}</span>`}${flagBtn}</li>`;
-  }).join('')}</ul>${canFlag ? `<p class="mute" style="margin:8px 0 0;font-size:12px">✗ = ${t('flag')}</p>` : ''}</div>`;
+  }).join('')}</ul>${canFlag ? `<p class="mute" style="margin:8px 0 0;font-size:12px">✗ = ${t('flag')}</p>` : ''}${oldBtn}</div>`;
 }
 
 function notice() {
@@ -221,11 +227,12 @@ function notice() {
 function words() {
   const g = S.game, mine = g.current === S.me;
   return header() + `<div class="top"><span class="mute">${S.settings.rounds > 1 ? t('lap', { a: g.lap, b: g.rounds }) : t('round') + ' ' + S.roundNo}${g.cycle > 1 ? ' · ' + t('cycleN', { n: g.cycle }) : ''}</span>${timerHtml()}</div>
+    ${mine ? `<div class="myturn">🔔 ${t('myTurnBig')}<div>${t('yourTurn')}</div></div>` : ''}
     ${notice()}${secretCard(false)}
     <div class="order">${g.order.map((id, i) => `<span class="${id === g.current ? 'now' : i < g.turn ? 'done' : ''}">${esc(nm(id))}</span>`).join('')}</div>
-    ${mine ? `<div class="card yourturn"><h2>${t('yourTurn')}</h2><div class="row"><input id="word" maxlength="24" autocomplete="off" autocapitalize="off"><button class="primary" data-a="word" style="flex:0 0 auto">${t('send')}</button></div></div>`
-      : `<div class="card center"><h2>${t('turnOf', { n: esc(nm(g.current)) })}</h2></div>`}
-    ${feed(true)}`;
+    ${mine ? '' : `<div class="card center"><h2>${t('turnOf', { n: esc(nm(g.current)) })}</h2></div>`}
+    ${feed(true)}
+    ${mine ? `<div class="wordbar"><div class="row"><input id="word" maxlength="30" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="${t('yourTurn')}"><button class="primary" data-a="word" style="flex:0 0 auto">${t('send')}</button></div></div><div style="height:90px"></div>` : ''}`;
 }
 
 // Чатът е в отделен постоянен панел — не се пресъздава при всяка промяна,
@@ -233,7 +240,7 @@ function words() {
 const $chat = document.getElementById('chatpanel');
 let chatShown = 0, chatUi = '';
 function renderChat() {
-  const show = S && ['discuss', 'vote', 'guess', 'results'].includes(S.phase);
+  const show = S && ['discuss', 'results'].includes(S.phase);
   $chat.style.display = show ? '' : 'none';
   if (!show) { chatShown = 0; $chat.innerHTML = ''; return; }
   if (chatUi !== ui || !$chat.firstChild) {
@@ -265,10 +272,12 @@ function vote() {
   const g = S.game, h = S.hostId === S.me;
   return header() + `<div class="top"><h2>${t('vote')}</h2>${timerHtml()}</div>
     ${notice()}<p>${t('voteTip')}</p>
-    ${amOut() ? '' : `<div class="votes">${S.players.filter(p => p.id !== S.me && alive(p.id)).map(p => `<button data-vote="${p.id}" class="${g.myVote === p.id ? 'sel' : ''}">${esc(p.name)}${g.voted.includes(p.id) ? ' ✔' : ''}</button>`).join('')}</div>`}
+    ${amOut() ? '' : `<div class="votelist">${S.players.filter(p => p.id !== S.me && alive(p.id)).map(p => {
+      const ws = g.words.filter(w => w.pid === p.id && w.cycle === g.cycle).map(w => w.text ? esc(w.text) : '—').join(', ');
+      return `<button data-vote="${p.id}" class="${g.myVote === p.id ? 'sel' : ''}"><b>${esc(p.name)}${g.voted.includes(p.id) ? ' ✔' : ''}</b><span>${ws || t('nowords')}</span></button>`;
+    }).join('')}</div>`}
     ${g.myVote ? `<p class="center">${t('myVoteIs', { n: '<b>' + esc(nm(g.myVote)) + '</b>' })}</p>` : ''}
     <p class="mute center">${t('voted', { a: g.voted.length, b: g.alive.length })}</p>
-    ${feed(false)}
     ${h ? `<button class="btn ghost" data-a="skip">${t('skipTimer')}</button>` : ''}`;
 }
 
@@ -292,14 +301,19 @@ function results() {
     ${(g.allVotes || []).length ? `<div class="card"><h2>${t('vote')}</h2>${g.allVotes.map(v => `${g.allVotes.length > 1 ? `<div class="sep">${t('cycleN', { n: v.cycle })}</div>` : ''}<ul class="players">${Object.entries(v.votes).map(([a, b]) => `<li><span class="grow">${esc(nm(a))}</span>→ <b>${esc(nm(b))}</b>${b === g.imposterId ? ' 🕵️' : ''}</li>`).join('')}</ul>`).join('')}</div>` : ''}
     <div class="card"><h2>${t('score')}</h2><ul class="players">${sorted.map((p, i) => { const d = r.delta[p.id] || 0; return `<li><span class="tag">${i + 1}</span><span class="grow">${esc(p.name)}${p.id === g.imposterId ? ' 🕵️' : ''}</span>
       ${d ? `<span class="${d > 0 ? 'plus' : 'minus'}">${d > 0 ? '+' : ''}${d}</span>` : ''}<b>${p.score}</b></li>`; }).join('')}</ul></div>
-    ${feed(false)}
+    ${feed(false, true)}
     ${h ? `<button class="btn primary" data-a="start" ${S.players.length >= S.minPlayers ? '' : 'disabled'}>${t('next')}</button>
       <div class="row"><button class="btn ghost" data-a="lobby">${t('toLobby')}</button><button class="btn ghost" data-a="resetScores">${t('resetScores')}</button></div>`
       : `<p class="mute center">${t('waitHost')}</p>`}
     <button class="btn ghost" data-a="leave">${t('leave')}</button>`;
 }
 
-let lastKey = '', lastPhase = '';
+let lastKey = '', lastPhase = '', lastTurnKey = '';
+function splash(text) {
+  const d = document.createElement('div'); d.className = 'splash'; d.textContent = text;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1400);
+  try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {}
+}
 function render() {
   renderChat();
   const key = JSON.stringify([S && { ...S, chat: null, now: null, deadline: null }, sess && sess.code, ui, cardOpen, showRules]);
@@ -319,6 +333,11 @@ function render() {
   else $app.innerHTML = ({ lobby, reveal, words, discuss, vote, guess, results }[S.phase] || lobby)();
 
   for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el && !el.value) el.value = v; }
+  const turnKey = S && S.phase === 'words' && S.game.current === S.me ? S.roundNo + ':' + S.game.cycle + ':' + S.game.lap + ':' + S.game.turn : '';
+  if (turnKey && turnKey !== lastTurnKey) splash('🔔 ' + t('myTurnBig'));
+  lastTurnKey = turnKey;
+  if (phaseChanged && S && S.phase === 'vote' && !amOut()) splash('🗳️ ' + t('voteNow'));
+  if (phaseChanged && S && S.phase === 'discuss') { showOld = false; splash('💬 ' + t('discussNow')); }
   if (phaseChanged) {
     // нова фаза: затваряме клавиатурата и отиваме най-горе, за да се виждат бутоните
     if (ae && ae.blur && ae.id === 'chatin') ae.blur();
@@ -348,6 +367,7 @@ document.addEventListener('click', e => {
     case 'join': return enter('join');
     case 'rules': showRules = !showRules; return render();
     case 'card': cardOpen = !cardOpen; return render();
+    case 'old': showOld = !showOld; return render();
     case 'share': {
       const link = location.origin + '/?room=' + S.code;
       if (navigator.share) navigator.share({ title: 'Imposter', text: 'Imposter – ' + S.code, url: link }).catch(() => {});
