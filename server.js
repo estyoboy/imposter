@@ -53,7 +53,7 @@ function related(text, list) {
 }
 
 // ---------- rooms ----------
-function createRoom(name, ui) {
+function createRoom(name, ui, seen) {
   const code = newCode();
   const room = {
     code, hostId: null, players: [], phase: 'lobby', game: null, chat: [], used: new Set(),
@@ -61,13 +61,16 @@ function createRoom(name, ui) {
     deadline: 0, touched: now(), roundNo: 0
   };
   rooms.set(code, room);
-  const p = addPlayer(room, name);
+  const p = addPlayer(room, name, seen);
   room.hostId = p.id;
   return { room, p };
 }
 
-function addPlayer(room, name) {
-  const p = { id: rid(6), token: rid(16), name: cleanName(name), score: 0 };
+// seen: думи, които това устройство вече е играло (пази се в телефона, оцелява рестарт на сървъра)
+const cleanSeen = a => new Set((Array.isArray(a) ? a : []).slice(-200).filter(x => typeof x === 'string' && x.length < 50));
+const recentGlobal = []; // последни думи на целия сървър
+function addPlayer(room, name, seen) {
+  const p = { id: rid(6), token: rid(16), name: cleanName(name), score: 0, seen: cleanSeen(seen) };
   room.players.push(p);
   return p;
 }
@@ -107,10 +110,16 @@ function pickEntry(room) {
   const cats = room.settings.category === 'all' || !pack[room.settings.category] ? Object.keys(pack) : [room.settings.category];
   let pool = [];
   cats.forEach(c => pack[c].items.forEach(it => pool.push({ c, it })));
-  let fresh = pool.filter(x => !room.used.has(room.settings.lang + ':' + x.it[0]));
-  if (!fresh.length) { pool.forEach(x => room.used.delete(room.settings.lang + ':' + x.it[0])); fresh = pool; }
+  const key = x => room.settings.lang + ':' + x.it[0];
+  const seen = new Set(recentGlobal);
+  room.players.forEach(p => p.seen.forEach(w => seen.add(w)));
+  // 1) нито в стаята, нито играна от някой от играчите; 2) поне не в тази стая; 3) всичко
+  let fresh = pool.filter(x => !room.used.has(key(x)) && !seen.has(key(x)));
+  if (!fresh.length) fresh = pool.filter(x => !room.used.has(key(x)));
+  if (!fresh.length) { pool.forEach(x => room.used.delete(key(x))); fresh = pool; }
   const pick = fresh[Math.floor(Math.random() * fresh.length)];
-  room.used.add(room.settings.lang + ':' + pick.it[0]);
+  room.used.add(key(pick));
+  recentGlobal.push(key(pick)); if (recentGlobal.length > 30) recentGlobal.shift();
   return { category: pick.c, word: pick.it[0], hint: pick.it[1], assoc: pick.it[2] };
 }
 
@@ -325,7 +334,7 @@ function view(room, p) {
     v.game.accused = g.accused || null;
     v.game.imposterId = g.imposterId;
   }
-  if (over) Object.assign(v.game, { word: g.word, hint: g.hint, votes: g.votes, voteCount: g.voteCount || {}, allVotes: g.allVotes, guess: g.guess, result: g.result });
+  if (over) Object.assign(v.game, { lang: s.lang, word: g.word, hint: g.hint, votes: g.votes, voteCount: g.voteCount || {}, allVotes: g.allVotes, guess: g.guess, result: g.result });
   return v;
 }
 
@@ -358,7 +367,7 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && route === '/api/create') {
     const b = await body(req);
-    const { room, p } = createRoom(b.name, b.ui);
+    const { room, p } = createRoom(b.name, b.ui, b.seen);
     return json(res, 200, { ok: true, code: room.code, token: p.token });
   }
   if (req.method === 'POST' && route === '/api/join') {
@@ -366,12 +375,12 @@ const server = http.createServer(async (req, res) => {
     const room = rooms.get(String(b.code || '').toUpperCase().trim());
     if (!room) return json(res, 404, { ok: false, error: 'noroom' });
     const existing = b.token && findByToken(room, b.token);
-    if (existing) return json(res, 200, { ok: true, code: room.code, token: existing.token });
+    if (existing) { cleanSeen(b.seen).forEach(w => existing.seen.add(w)); return json(res, 200, { ok: true, code: room.code, token: existing.token }); }
     if (room.players.length >= MAX_PLAYERS) return json(res, 400, { ok: false, error: 'full' });
     if (room.phase !== 'lobby' && room.phase !== 'results') return json(res, 400, { ok: false, error: 'started' });
     let name = cleanName(b.name);
     if (room.players.some(x => x.name.toLowerCase() === name.toLowerCase())) name = (name + ' ' + (room.players.length + 1)).slice(0, 18);
-    const p = addPlayer(room, name);
+    const p = addPlayer(room, name, b.seen);
     broadcast(room);
     return json(res, 200, { ok: true, code: room.code, token: p.token });
   }

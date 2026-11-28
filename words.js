@@ -73,6 +73,42 @@ module.exports = {
       ['колоездене', 'бягане', ['велосипед', 'педали', 'тур дьо франс', 'каска', 'планина', 'пелотон', 'скорост']],
       ['голф', 'хокей', ['стик', 'дупка', 'топче', 'игрище', 'трева', 'клуб', 'удар']],
       ['маратон', 'спринт', ['бягане', 'кецове', 'финал', 'пот', 'издръжливост', 'километри', 'медал']]
+    ]},
+    home: { name: 'Дом', items: [
+      ['хладилник', 'фризер', ['студено', 'кухня', 'храна', 'лед', 'мляко', 'врата', 'магнит', 'ток']],
+      ['легло', 'диван', ['сън', 'спалня', 'матрак', 'чаршаф', 'възглавница', 'одеяло', 'нощ', 'почивка']],
+      ['душ', 'вана', ['вода', 'баня', 'сапун', 'шампоан', 'пяна', 'хавлия', 'мокър', 'плочки']],
+      ['телевизор', 'компютър', ['екран', 'дистанционно', 'канал', 'филм', 'новини', 'сериал', 'хол', 'реклама']],
+      ['пералня', 'съдомиялна', ['дрехи', 'прах', 'пране', 'центрофуга', 'барабан', 'вода', 'омекотител', 'чорапи']],
+      ['прахосмукачка', 'метла', ['прах', 'чистене', 'килим', 'шум', 'под', 'смукане', 'кабел', 'робот']],
+      ['камина', 'печка', ['огън', 'дърва', 'топло', 'зима', 'пепел', 'комин', 'пламък', 'хол']],
+      ['тераса', 'балкон', ['цветя', 'гледка', 'стол', 'кафе', 'перила', 'слънце', 'простор', 'цигара']],
+      ['асансьор', 'стълби', ['етаж', 'бутон', 'блок', 'кабина', 'врати', 'нагоре', 'заседнал', 'огледало']],
+      ['съсед', 'хазяин', ['блок', 'врата', 'шум', 'стена', 'ремонт', 'кафе', 'вход', 'клюки']]
+    ]},
+    nature: { name: 'Природа', items: [
+      ['море', 'езеро', ['вълни', 'сол', 'плаж', 'кораб', 'риба', 'синьо', 'чайка', 'пясък']],
+      ['гора', 'парк', ['дървета', 'листа', 'гъби', 'мечка', 'пътека', 'сянка', 'птици', 'дърва']],
+      ['вулкан', 'гейзер', ['лава', 'изригване', 'огън', 'кратер', 'пепел', 'дим', 'горещо', 'магма']],
+      ['дъжд', 'сняг', ['капки', 'облак', 'чадър', 'мокър', 'локва', 'гръм', 'есен', 'дъга']],
+      ['слънце', 'луна', ['жега', 'лято', 'светлина', 'изгрев', 'залез', 'плаж', 'тен', 'звезда']],
+      ['река', 'поток', ['вода', 'мост', 'бряг', 'риба', 'течение', 'камъни', 'дунав', 'лодка']],
+      ['пустиня', 'савана', ['пясък', 'жега', 'камила', 'кактус', 'оазис', 'сахара', 'дюни', 'жажда']],
+      ['водопад', 'фонтан', ['вода', 'скала', 'пръски', 'шум', 'височина', 'дъга', 'пещера', 'поход']],
+      ['роза', 'лале', ['цвят', 'бодли', 'червена', 'букет', 'аромат', 'казанлък', 'градина', 'любов']],
+      ['пещера', 'тунел', ['тъмно', 'прилепи', 'сталактит', 'скала', 'ехо', 'фенер', 'влажно', 'вход']]
+    ]},
+    party: { name: 'Празници и купон', items: [
+      ['коледа', 'нова година', ['елха', 'подаръци', 'дядо коледа', 'сняг', 'играчки', 'бъдни вечер', 'семейство', 'декември']],
+      ['рожден ден', 'имен ден', ['торта', 'свещи', 'подарък', 'гости', 'балони', 'песен', 'години', 'покана']],
+      ['сватба', 'годеж', ['булка', 'младоженец', 'пръстен', 'рокля', 'кумове', 'ресторант', 'хоро', 'торта']],
+      ['великден', 'гергьовден', ['яйца', 'козунак', 'боядисване', 'църква', 'пролет', 'чукане', 'агнешко', 'христос']],
+      ['караоке', 'концерт', ['микрофон', 'пеене', 'песен', 'екран', 'бар', 'фалшиво', 'текст', 'приятели']],
+      ['ракия', 'вино', ['шопска', 'чаша', 'наздраве', 'гроздова', 'сливова', 'мезе', 'баба', 'домашна']],
+      ['бира', 'сайдер', ['пяна', 'халба', 'студена', 'наздраве', 'мач', 'бутилка', 'кенче', 'кръчма']],
+      ['хоро', 'ръченица', ['танц', 'гайда', 'кръг', 'сватба', 'народно', 'ръце', 'тъпан', 'стъпки']],
+      ['маскарад', 'хелоуин', ['маска', 'костюм', 'кукери', 'парти', 'грим', 'тиква', 'страшно', 'бонбони']],
+      ['фойерверки', 'бенгалски огън', ['небе', 'нова година', 'гърмеж', 'светлини', 'цветове', 'полунощ', 'ракети', 'празник']]
     ]}
   },
   en: {
@@ -147,6 +183,42 @@ module.exports = {
       ['cycling', 'running', ['bike', 'pedals', 'tour de france', 'helmet', 'mountain', 'race', 'speed']],
       ['golf', 'hockey', ['club', 'hole', 'ball', 'course', 'grass', 'swing', 'caddie']],
       ['marathon', 'sprint', ['running', 'sneakers', 'finish', 'sweat', 'endurance', 'kilometres', 'medal']]
+    ]},
+    home: { name: 'Home', items: [
+      ['fridge', 'freezer', ['cold', 'kitchen', 'food', 'ice', 'milk', 'door', 'magnet', 'leftovers']],
+      ['bed', 'sofa', ['sleep', 'bedroom', 'mattress', 'sheets', 'pillow', 'blanket', 'night', 'nap']],
+      ['shower', 'bathtub', ['water', 'bathroom', 'soap', 'shampoo', 'foam', 'towel', 'wet', 'tiles']],
+      ['television', 'computer', ['screen', 'remote', 'channel', 'movie', 'news', 'series', 'couch', 'ads']],
+      ['washing machine', 'dishwasher', ['clothes', 'detergent', 'laundry', 'spin', 'drum', 'water', 'socks', 'rinse']],
+      ['vacuum cleaner', 'broom', ['dust', 'cleaning', 'carpet', 'noise', 'floor', 'suction', 'cable', 'robot']],
+      ['fireplace', 'stove', ['fire', 'wood', 'warm', 'winter', 'ash', 'chimney', 'flame', 'cosy']],
+      ['balcony', 'terrace', ['flowers', 'view', 'chair', 'coffee', 'railing', 'sun', 'plants', 'fresh air']],
+      ['elevator', 'stairs', ['floor', 'button', 'building', 'cabin', 'doors', 'up', 'stuck', 'mirror']],
+      ['neighbour', 'landlord', ['building', 'door', 'noise', 'wall', 'renovation', 'gossip', 'street', 'fence']]
+    ]},
+    nature: { name: 'Nature', items: [
+      ['sea', 'lake', ['waves', 'salt', 'beach', 'ship', 'fish', 'blue', 'seagull', 'sand']],
+      ['forest', 'park', ['trees', 'leaves', 'mushrooms', 'bear', 'path', 'shade', 'birds', 'wood']],
+      ['volcano', 'geyser', ['lava', 'eruption', 'fire', 'crater', 'ash', 'smoke', 'hot', 'magma']],
+      ['rain', 'snow', ['drops', 'cloud', 'umbrella', 'wet', 'puddle', 'thunder', 'autumn', 'rainbow']],
+      ['sun', 'moon', ['heat', 'summer', 'light', 'sunrise', 'sunset', 'beach', 'tan', 'star']],
+      ['river', 'stream', ['water', 'bridge', 'bank', 'fish', 'current', 'stones', 'boat', 'flow']],
+      ['desert', 'savanna', ['sand', 'heat', 'camel', 'cactus', 'oasis', 'sahara', 'dunes', 'thirst']],
+      ['waterfall', 'fountain', ['water', 'rock', 'splash', 'noise', 'height', 'rainbow', 'cliff', 'hike']],
+      ['rose', 'tulip', ['flower', 'thorns', 'red', 'bouquet', 'scent', 'garden', 'love', 'petals']],
+      ['cave', 'tunnel', ['dark', 'bats', 'stalactite', 'rock', 'echo', 'torch', 'damp', 'entrance']]
+    ]},
+    party: { name: 'Holidays & party', items: [
+      ['christmas', 'new year', ['tree', 'presents', 'santa', 'snow', 'ornaments', 'family', 'december', 'carols']],
+      ['birthday', 'anniversary', ['cake', 'candles', 'present', 'guests', 'balloons', 'song', 'age', 'invitation']],
+      ['wedding', 'engagement', ['bride', 'groom', 'ring', 'dress', 'church', 'reception', 'dance', 'cake']],
+      ['easter', 'thanksgiving', ['eggs', 'bunny', 'chocolate', 'spring', 'church', 'painting', 'family', 'lamb']],
+      ['karaoke', 'concert', ['microphone', 'singing', 'song', 'screen', 'bar', 'off-key', 'lyrics', 'friends']],
+      ['wine', 'whiskey', ['glass', 'cheers', 'grapes', 'red', 'cellar', 'bottle', 'cork', 'dinner']],
+      ['beer', 'cider', ['foam', 'pint', 'cold', 'cheers', 'match', 'bottle', 'can', 'pub']],
+      ['dance', 'zumba', ['music', 'moves', 'partner', 'club', 'rhythm', 'steps', 'salsa', 'floor']],
+      ['halloween', 'carnival', ['mask', 'costume', 'pumpkin', 'party', 'makeup', 'scary', 'candy', 'witch']],
+      ['fireworks', 'sparklers', ['sky', 'new year', 'bang', 'lights', 'colours', 'midnight', 'rockets', 'celebration']]
     ]}
   }
 };

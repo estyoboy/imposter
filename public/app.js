@@ -57,6 +57,8 @@ let ui = localStorage.getItem('imp_ui') || ((navigator.language || '').startsWit
 let sess = JSON.parse(localStorage.getItem('imp_sess') || 'null');
 let S = null, es = null, offset = 0, cardOpen = false, showRules = false, lastRound = 0;
 
+const getSeen = () => { try { return JSON.parse(localStorage.getItem('imp_seen') || '[]'); } catch (e) { return []; } };
+function addSeen(k) { const a = getSeen().filter(x => x !== k); a.push(k); localStorage.setItem('imp_seen', JSON.stringify(a.slice(-200))); }
 const t = (k, v = {}) => (T[ui][k] || k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const alive = id => !S.game || !S.game.alive || S.game.alive.includes(id);
@@ -80,13 +82,14 @@ function connect() {
   es = new EventSource(`/api/stream?code=${sess.code}&token=${sess.token}`);
   es.onmessage = e => {
     S = JSON.parse(e.data);
+    if (S.phase === 'results' && S.game && S.game.word) addSeen(S.game.lang + ':' + S.game.word);
     offset = S.now - Date.now();
     if (S.roundNo !== lastRound) { lastRound = S.roundNo; cardOpen = false; }
     render();
   };
   es.onerror = async () => {
     // проверка дали стаята още съществува
-    const j = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: sess.code, token: sess.token }) }).then(r => r.json()).catch(() => null);
+    const j = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: sess.code, token: sess.token, seen: getSeen() }) }).then(r => r.json()).catch(() => null);
     if (j && !j.ok && j.error === 'noroom') { es.close(); es = null; S = null; sess = null; localStorage.removeItem('imp_sess'); render(); toast(t('e_noroom')); }
   };
 }
@@ -97,7 +100,7 @@ async function enter(kind) {
   localStorage.setItem('imp_name', name);
   const code = kind === 'join' ? (document.getElementById('code').value || '').trim().toUpperCase() : '';
   if (kind === 'join' && code.length !== 4) return toast(t('e_noroom'));
-  const j = await post(kind === 'join' ? '/api/join' : '/api/create', { name, code, ui });
+  const j = await post(kind === 'join' ? '/api/join' : '/api/create', { name, code, ui, seen: getSeen() });
   if (!j.ok) return;
   sess = { code: j.code, token: j.token };
   localStorage.setItem('imp_sess', JSON.stringify(sess));
